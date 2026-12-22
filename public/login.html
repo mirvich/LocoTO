@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — Журнал ТО</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+</head>
+<body class="loginPage">
+  <main class="loginShell">
+    <section class="card loginCard">
+      <div class="loginLogo"><img src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+      <h1>Вход в систему</h1>
+      <p class="muted">Журнал ТО и планирование сотрудников</p>
+      <form id="loginForm" autocomplete="off">
+        <label>Логин<input id="loginName" autocomplete="username" required autofocus></label>
+        <label>Пароль<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+      <div id="loginError" class="loginError"></div>
+    </section>
+  </main>
+<script>
+(async function(){
+  try {
+    const st = await fetch('/api/auth/status').then(r => r.json());
+    if (st.authenticated) location.href = '/';
+  } catch(e) {}
+  document.getElementById('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const error = document.getElementById('loginError');
+    error.textContent = '';
+    const res = await fetch('/api/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({login:document.getElementById('loginName').value, password:document.getElementById('loginPassword').value})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { error.textContent = data.error || 'Ошибка входа'; return; }
+    location.href = '/';
+  };
+})();
+</script>
+</body>
+</html>

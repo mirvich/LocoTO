@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Журнал ТО автомобилей 1:87</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+</head>
+<body class="cars-page">
+<header class="top brandTop compactBrand">
+  <div class="brandIntro">
+    <div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+    <div class="brandText">
+      <div class="heroRibbon">🚗 Автомобили и маршруты макета</div>
+      <h1>Журнал ТО автомобилей 1:87</h1>
+      <div class="brandMeta">
+        <span id="dbStatus" class="brandChip">Проверка базы...</span>
+        <span id="totalRecords" class="brandChip">Записей: —</span>
+        <span class="brandChip">🚗 Авто</span>
+      </div>
+    </div>
+  </div>
+  <nav class="badges" aria-label="Разделы приложения"><a class="badge link" href="/">Локомотивы</a><a class="badge link" href="/cars.html" aria-current="page">Автомобили</a><a class="badge link" href="/planning.html">Планирование</a><a class="badge link" href="/audioguides.html">Аудиогиды</a><a class="badge link" href="/reports.html">Общий отчёт</a><a class="badge link" href="/admin.html">Техническая страница</a></nav>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="carService">🛠 Новое ТО автомобиля</button>
+  <button data-tab="carAccident">⚠️ Новая авария автомобиля</button>
+  <button data-tab="carJournal">📋 Журнал авто</button>
+  <button data-tab="carsList">🚗 Автомобили</button>
+  <button data-tab="carStats">📊 Статистика авто</button>
+</nav>
+
+<main>
+  <datalist id="carHints"></datalist>
+  <datalist id="carPartsHints"></datalist>
+  <datalist id="carActionHints"></datalist>
+  <datalist id="carAccidentTypeHints"></datalist>
+
+  <section id="carService" class="screen active">
+    <div class="grid">
+      <form id="carServiceForm" class="card span8" autocomplete="off">
+        <h2>Записать ТО / ремонт автомобиля</h2>
+        <div class="notice">Здесь фиксируется обслуживание автомобиля: что сделали, какие автомобильные запчасти использовали, нужен ли повторный контроль.</div>
+        <div class="row">
+          <label>Дата<input type="date" id="carServicePerformedAt" required></label>
+          <label>Сотрудник<select id="carServiceEmployeeId" required></select></label>
+          <label>Тип записи<select id="carServiceEntryType"></select></label>
+          <label>Итог / статус<select id="carServiceStatus"></select></label>
+        </div>
+        <div class="row carLookupRow">
+          <label class="wide">Автомобиль<input id="carServiceCarText" list="carHints" autocomplete="new-password" required placeholder="Начните вводить номер автомобиля"></label>
+          <button id="carServiceFindByPhoto" class="secondary carFindPhotoBtn" type="button">📷 Найти по фото</button>
+          <label>Маршрут<input id="carServiceSection" placeholder="Введите маршрут для этой записи"></label>
+        </div>
+        <label class="full">Причина обращения / замечание<input id="carServiceReason" placeholder="Например: рывки, не едет, слетает с маршрута"></label>
+        <label class="full">Типовая работа<input id="carServiceActionType" list="carActionHints" placeholder="Можно выбрать из авто-настроек или ввести вручную"></label>
+        <label class="full">Что сделано подробно<textarea id="carServiceActionsText" placeholder="Например: чистка контактов, проверка датчика, тестовый прогон"></textarea></label>
+
+        <h3>Использованные автомобильные запчасти</h3>
+        <div id="carServicePartsBox"></div>
+        <button type="button" class="secondary" id="carServiceAddPartBtn">+ Добавить автомобильную запчасть</button>
+
+        <label class="full">Комментарий<textarea id="carServiceComment" placeholder="Дополнительные наблюдения"></textarea></label>
+        <div class="actions">
+          <button class="primary" type="submit">Сохранить ТО автомобиля</button>
+          <button type="reset" class="secondary">Очистить</button>
+        </div>
+      </form>
+
+      <aside class="card span4">
+        <h2>Подсказка</h2>
+        <p>Автомобиль можно выбрать из подсказок или ввести вручную. Если автомобиля ещё нет в базе, он добавится автоматически по номеру. Маршрут не привязывается жёстко к автомобилю — его можно вводить отдельно в каждой записи.</p>
+        <div id="carServiceInfo" class="info">Автомобиль не выбран</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="carAccident" class="screen">
+    <div class="grid">
+      <form id="carAccidentForm" class="card span12" autocomplete="off">
+        <h2>Записать аварию автомобиля</h2>
+        <div class="notice">Авария автомобиля сохраняется с маршрутом, описанием и точкой на карте. Точку можно поставить кликом по схеме ниже.</div>
+        <div class="row">
+          <label>Дата<input type="date" id="carAccidentPerformedAt" required></label>
+          <label class="wide">Что стало далее с автомобилем<select id="carAccidentStatus"></select></label>
+        </div>
+        <div class="row carLookupRow">
+          <label class="wide">Автомобиль<input id="carAccidentCarText" list="carHints" autocomplete="new-password" required placeholder="Начните вводить номер автомобиля"></label>
+          <button id="carAccidentFindByPhoto" class="secondary carFindPhotoBtn" type="button">📷 Найти по фото</button>
+          <label>Маршрут<input id="carAccidentSection" placeholder="Введите маршрут для этой аварии"></label>
+        </div>
+        <div class="row">
+          <label class="wide">Типовая авария / проблема<input id="carAccidentIssueType" list="carAccidentTypeHints" placeholder="Можно выбрать из авто-настроек или ввести вручную"></label>
+        </div>
+        <div class="carMapBox">
+          <div class="mapHead">
+            <div>
+              <h3>Карта аварии автомобиля</h3>
+              <p class="muted">Нажмите на место аварии на схеме. Точка сохранится в записи.</p>
+            </div>
+            <button type="button" class="secondary" id="clearCarAccidentPoint">Очистить точку</button>
+          </div>
+          <div id="carAccidentMapWrap" class="carMapImageWrap">
+            <img src="/car_accident_map.png" alt="Карта маршрутов автомобилей">
+            <div id="carAccidentMapMarkers" class="carMapMarkers"></div>
+          </div>
+          <input type="hidden" id="carAccidentMapX">
+          <input type="hidden" id="carAccidentMapY">
+          <div id="carAccidentMapNote" class="mapNote">Точка на карте не выбрана.</div>
+        </div>
+
+        <label class="full">Что произошло подробно<textarea id="carAccidentReason" placeholder="Опишите аварию своими словами"></textarea></label>
+        <label class="full">Комментарий<textarea id="carAccidentComment" placeholder="Дополнительные наблюдения"></textarea></label>
+        <div class="actions">
+          <button class="primary" type="submit">Сохранить аварию автомобиля</button>
+          <button type="reset" class="secondary">Очистить</button>
+        </div>
+      </form>
+
+      <aside class="card span12">
+        <h2>Запись аварии</h2>
+        <p>Маршрут вводится вручную, а место аварии отмечается точкой на карте.</p>
+        <div id="carAccidentInfo" class="info">Автомобиль не выбран</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="carJournal" class="screen">
+    <div class="card">
+      <h2>Журнал автомобилей</h2>
+      <div class="filters">
+        <label>С<input type="date" id="cfDateFrom"></label>
+        <label>По<input type="date" id="cfDateTo"></label>
+        <label>Авто<select id="cfCar"><option value="">Все</option></select></label>
+        <label>Тип<select id="cfEntryType"><option value="">Все</option></select></label>
+        <label>Поиск<input id="cfQ" placeholder="причина, артикул, место"></label>
+        <button id="carApplyFilters" class="primary">Показать</button>
+        <a id="carExportLink" class="secondary buttonlike" href="/api/cars/export.csv">CSV</a>
+      </div>
+      <div class="tableWrap"><table id="carRecordsTable"></table></div>
+    </div>
+  </section>
+
+  <section id="carsList" class="screen">
+    <div class="grid">
+      <div class="card span4">
+        <h2>Все автомобили</h2>
+        <div class="notice smallNotice">Здесь выбирается текущий статус автомобиля и открывается подробная карточка.</div>
+        <label class="full">Поиск по номеру / основному маршруту<input id="carSearch" placeholder="Например: 12, маршрут 1"></label>
+        <div class="tableWrap trainListWrap"><table id="carsListTable"></table></div>
+        <div id="selectedCarInfo" class="info">Автомобиль не выбран</div>
+
+        <h3>Добавить общий комментарий</h3>
+        <label class="full">Комментарий<textarea id="carCommentText" placeholder="Например: проверить при следующем ТО"></textarea></label>
+        <button id="saveCarComment" class="primary" type="button">Сохранить комментарий</button>
+      </div>
+
+      <div class="card span8">
+        <h2>Статистика по выбранному автомобилю</h2>
+        <div class="statsGrid trainKpi">
+          <div class="kpi"><span>Всего записей</span><b id="carTotal">—</b></div>
+          <div class="kpi"><span>ТО / ремонт</span><b id="carServices">—</b></div>
+          <div class="kpi"><span>Аварии</span><b id="carAccidents">—</b></div>
+          <div class="kpi"><span>Последнее ТО</span><b id="carLastService">—</b></div>
+        </div>
+        <div class="grid innerGrid">
+          <div class="span6"><h3>Расход запчастей по авто</h3><div id="carPartsUsage"></div></div>
+          <div class="span6"><h3>Комментарии</h3><div id="carComments"></div></div>
+        </div>
+      </div>
+
+      <div class="card span12">
+        <h2>История выбранного автомобиля</h2>
+        <div class="tableWrap"><table id="carHistoryTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="carStats" class="screen">
+    <div class="card statsFilters">
+      <h2>Фильтры статистики автомобилей</h2>
+      <div class="filters">
+        <label>Период<select id="carStatPeriod">
+          <option value="7">Последние 7 дней</option>
+          <option value="30" selected>Последние 30 дней</option>
+          <option value="month">Текущий месяц</option>
+          <option value="all">За всё время</option>
+          <option value="manual">Выбрать вручную</option>
+        </select></label>
+        <label>С<input type="date" id="carStatFrom"></label>
+        <label>По<input type="date" id="carStatTo"></label>
+        <label>Маршрут записи<input id="carStatSection" placeholder="Все"></label>
+        <label>Тип<select id="carStatEntryType"><option value="">Все</option></select></label>
+        <button id="loadCarStats" class="primary">Обновить</button>
+      </div>
+    </div>
+
+    <div class="statsGrid" style="margin-top:16px">
+      <div class="kpi"><span>Всего записей</span><b id="carStTotal">—</b></div>
+      <div class="kpi"><span>ТО / ремонт</span><b id="carStServices">—</b></div>
+      <div class="kpi"><span>Аварии</span><b id="carStAccidents">—</b></div>
+      <div class="kpi"><span>Сейчас на макете</span><b id="carFleetOnLayout">—</b></div>
+      <div class="kpi"><span>Сейчас в запасе</span><b id="carFleetReserve">—</b></div>
+      <div class="kpi"><span>Сейчас на ТО / ремонте</span><b id="carFleetMaintenance">—</b></div>
+    </div>
+
+    <div class="grid">
+      <div class="card span6"><h2>Проблемные автомобили</h2><div id="carStatProblemCars"></div></div>
+      <div class="card span6"><h2>Частые причины / проблемы</h2><div id="carStatReasons"></div></div>
+      <div class="card span6"><h2>Что стало с автомобилями</h2><div id="carStatStatuses"></div></div>
+      <div class="card span6"><h2>Места аварий</h2><div id="carStatPlaces"></div></div>
+      <div class="card span12">
+        <div class="sectionHead">
+          <div>
+            <h2>Карта аварий за выбранный период</h2>
+            <p class="muted">На карте показываются аварии автомобилей, у которых была поставлена точка. Фильтры периода и маршрута применяются автоматически.</p>
+          </div>
+        </div>
+        <div id="carStatsMapWrap" class="carMapImageWrap readonly">
+          <img src="/car_accident_map.png" alt="Карта аварий автомобилей">
+          <div id="carStatsMapMarkers" class="carMapMarkers"></div>
+        </div>
+        <div id="carStatsMapList" class="mapNote">Данные ещё не загружены.</div>
+      </div>
+      <div class="card span12">
+        <div class="sectionHead">
+          <div><h2>Подробная статистика использованных запчастей</h2><p class="muted">Выгрузка учитывает выбранный период, маршрут записи и тип записи.</p></div>
+          <a id="carPartsExcelLink" class="primary buttonlike" href="/api/cars-parts-usage.xls">Выгрузить Excel</a>
+        </div>
+        <div class="statsGrid partsKpi">
+          <div class="kpi"><span>Позиций</span><b id="carPartsPositions">—</b></div>
+          <div class="kpi"><span>Всего израсходовано</span><b id="carPartsTotalUsed">—</b></div>
+          <div class="kpi"><span>Записей с запчастями</span><b id="carPartsRecords">—</b></div>
+          <div class="kpi"><span>Ниже минимума</span><b id="carPartsLowStock">—</b></div>
+        </div>
+        <div class="tableWrap"><table id="carPartsStatsTable"></table></div>
+      </div>
+
+      <div class="card span12 writeoffCard">
+        <div class="sectionHead">
+          <div><h2>Списание использованных авто запчастей</h2><p class="muted">Показываются позиции с момента последнего списания. Повторного уменьшения остатка при фиксации списания нет.</p></div>
+          <button id="carWriteoffBtn" class="primary" type="button">Произвести списание</button>
+        </div>
+        <div class="filters writeoffFilters">
+          <label>Дата и время списания<input type="datetime-local" id="carWriteoffAt"></label>
+          <div class="writeoffMeta">Последнее списание: <b id="carLastWriteoff">—</b></div>
+        </div>
+        <div class="tableWrap"><table id="carPendingWriteoffTable"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="carPhotoPicker" class="carPhotoPickerBackdrop" hidden>
+  <div class="carPhotoPickerCard">
+    <div class="sectionHead">
+      <div><h2>Выберите автомобиль по фотографии</h2><p class="muted">Нажмите на фотографию — номер автомобиля подставится в форму.</p></div>
+      <button id="closeCarPhotoPicker" class="secondary" type="button">Закрыть</button>
+    </div>
+    <label class="full">Поиск по номеру / маршруту<input id="carPhotoPickerSearch" placeholder="Можно оставить пустым и выбрать визуально"></label>
+    <div id="carPhotoPickerGrid" class="carPhotoPickerGrid"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="/cars.js"></script>
+<script>
+(function(){
+  function makeButton(isTop){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isTop ? 'expandArrow expandTopButton' : 'expandArrow';
+    btn.setAttribute('aria-label', 'Развернуть блок');
+    btn.innerHTML = '<span class="expandText">Развернуть</span><span class="chevronIcon" aria-hidden="true"></span>';
+    return btn;
+  }
+
+  function visibleRows(body){
+    var counts = [];
+    counts.push(body.querySelectorAll('tbody tr').length);
+    counts.push(body.querySelectorAll('.barRow').length);
+    counts.push(body.querySelectorAll('.mapAccidentItem').length);
+    counts.push(body.querySelectorAll('.sectionBlockGroup .barRow').length);
+    counts.push(body.querySelectorAll('.railProblemSection').length);
+    counts.push(body.querySelectorAll('.commentItem').length);
+    counts.push(body.querySelectorAll('.kpi').length);
+    return Math.max.apply(null, counts);
+  }
+
+  function setButtons(card, opened){
+    card.querySelectorAll('.expandArrow').forEach(function(btn){
+      btn.innerHTML = opened
+        ? '<span class="expandText">Свернуть</span><span class="chevronIcon up" aria-hidden="true"></span>'
+        : '<span class="expandText">Развернуть</span><span class="chevronIcon" aria-hidden="true"></span>';
+      btn.setAttribute('aria-label', opened ? 'Свернуть блок' : 'Развернуть блок');
+    });
+  }
+
+  function shouldHaveButtons(body){
+    var rows = visibleRows(body);
+    return rows >= 8;
+  }
+
+  function setup(rootSelector){
+    document.querySelectorAll(rootSelector + ' > .grid > .card').forEach(function(card){
+      if(card.classList.contains('collapsibleCard')) return;
+
+      var sectionHead = card.querySelector(':scope > .sectionHead');
+      var title = sectionHead ? sectionHead.querySelector('h2') : card.querySelector(':scope > h2');
+      if(!title) return;
+
+      card.classList.add('collapsibleCard');
+      card.classList.remove('is-expanded');
+
+      var head;
+      if(sectionHead){
+        head = sectionHead;
+      } else {
+        head = document.createElement('div');
+        head.className = 'cardCollapseHead';
+        card.insertBefore(head, title);
+        head.appendChild(title);
+      }
+
+      var topBtn = makeButton(true);
+      head.appendChild(topBtn);
+
+      var body = document.createElement('div');
+      body.className = 'collapsibleBody';
+      while(head.nextSibling) body.appendChild(head.nextSibling);
+      card.appendChild(body);
+
+      var footer = document.createElement('div');
+      footer.className = 'expandFooter';
+      var bottomBtn = makeButton(false);
+      footer.appendChild(bottomBtn);
+      card.appendChild(footer);
+
+      function applyState(forceCollapse){
+        requestAnimationFrame(function(){
+          var needs = shouldHaveButtons(body);
+
+          if(!needs){
+            topBtn.style.display = 'none';
+            footer.style.display = 'none';
+            card.classList.add('no-expand-needed');
+            card.classList.add('is-expanded');
+            setButtons(card, true);
+            return;
+          }
+
+          topBtn.style.display = 'inline-flex';
+          footer.style.display = 'flex';
+          card.classList.remove('no-expand-needed');
+
+          if(forceCollapse) card.classList.remove('is-expanded');
+
+          setButtons(card, card.classList.contains('is-expanded'));
+        });
+      }
+
+      function toggle(){
+        card.classList.toggle('is-expanded');
+        setButtons(card, card.classList.contains('is-expanded'));
+      }
+
+      topBtn.addEventListener('click', toggle);
+      bottomBtn.addEventListener('click', toggle);
+
+      var observerTimer = null;
+      new MutationObserver(function(){
+        clearTimeout(observerTimer);
+        observerTimer = setTimeout(function(){
+          card.classList.remove('is-expanded');
+          applyState(true);
+        }, 80);
+      }).observe(body, {childList:true, subtree:true, characterData:true});
+
+      window.addEventListener('resize', function(){ applyState(false); });
+      setTimeout(function(){ applyState(true); }, 100);
+      setTimeout(function(){ applyState(true); }, 700);
+    });
+  }
+
+  window.refreshExpandableCards = function(){
+    document.querySelectorAll('.collapsibleCard').forEach(function(card){
+      var body = card.querySelector('.collapsibleBody');
+      var topBtn = card.querySelector('.expandTopButton');
+      var footer = card.querySelector('.expandFooter');
+      if(!body || !topBtn || !footer) return;
+
+      var needs = shouldHaveButtons(body);
+
+      if(!needs){
+        topBtn.style.display = 'none';
+        footer.style.display = 'none';
+        card.classList.add('no-expand-needed');
+        card.classList.add('is-expanded');
+        setButtons(card, true);
+      } else {
+        topBtn.style.display = 'inline-flex';
+        footer.style.display = 'flex';
+        card.classList.remove('no-expand-needed');
+        card.classList.remove('is-expanded');
+        setButtons(card, false);
+      }
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', function(){ setup('#carStats'); });
+})();
+</script>
+
+<footer class="pageFooter">
+  <div class="pageFooterCard">
+    <div>
+      <b>Шоу-макет «Золотое кольцо»</b>
+      <p>Система визуально оформлена для более удобной и приятной работы сотрудников. Создатель и ведущий инженер проекта — Миронов И.А.</p>
+    </div>
+    <img class="footerMiniLogo" src="/maket_logo.png" alt="Логотип">
+  </div>
+</footer>
+</body>
+</html>

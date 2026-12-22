@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стрелки ЖД — LocoTO</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+  <link rel="stylesheet" href="/rail-diagram.css">
+</head>
+<body class="turnoutPage">
+<header class="top brandTop compactBrand">
+  <div class="brandIntro">
+    <div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+    <div class="brandText">
+      <div class="heroRibbon">ЖД · Путевая инфраструктура</div>
+      <h1>Стрелки</h1>
+      <p>Аварии на схеме и история работ по каждой стрелке</p>
+    </div>
+  </div>
+  <nav class="badges" aria-label="Разделы приложения">
+    <a class="badge link" href="/" aria-current="page">Локомотивы</a>
+    <a class="badge link" href="/cars.html">Автомобили</a>
+    <a class="badge link" href="/planning.html">Планирование</a>
+    <a class="badge link" href="/audioguides.html">Аудиогиды</a>
+    <a class="badge link" href="/reports.html">Общий отчёт</a>
+    <a class="badge link" href="/admin.html">Техническая страница</a>
+  </nav>
+</header>
+<nav class="tabs" aria-label="Подраздел ЖД">
+  <a class="secondary buttonlike" href="/">Журнал ЖД</a>
+  <a class="primary buttonlike" href="/rail-turnouts.html" aria-current="page">Стрелки</a>
+</nav>
+<main>
+  <div class="statsGrid audioCounters" aria-label="Сводка по выбранной секции">
+    <div class="kpi"><span>Стрелок на схеме</span><b id="turnoutTotal">—</b></div>
+    <div class="kpi"><span>Стрелок с авариями</span><b id="turnoutAffected">—</b></div>
+    <div class="kpi"><span>Аварий на стрелках</span><b id="turnoutAccidentCount">—</b></div>
+    <div class="kpi"><span>Требуют внимания</span><b id="turnoutAttentionCount">—</b></div>
+  </div>
+  <section class="card" aria-labelledby="turnoutMapHeading">
+    <div class="sectionHead"><div>
+      <h2 id="turnoutMapHeading">Карта стрелок</h2>
+      <p class="muted">Счётчики за всё время. Учитываются аварии, в которых выбрана стрелка.</p>
+    </div></div>
+    <div class="filters">
+      <label>Секция<select id="turnoutSection"></select></label>
+      <label>Стрелка<select id="turnoutSelect"></select></label>
+      <label class="checkline"><input id="turnoutProblems" type="checkbox"> Только проблемные</label>
+    </div>
+    <div id="turnoutDiagram"></div>
+    <p class="railTurnoutLegend"><span>Есть аварии</span><span>Требует внимания или в работе</span><span>Выбрана</span></p>
+    <p id="turnoutSelection" class="muted" role="status">Выберите стрелку на карте или в списке.</p>
+    <a id="turnoutHistoryLink" href="#turnoutDetail" hidden>К истории и записи ремонта</a>
+  </section>
+  <div class="grid">
+    <section id="turnoutDetail" class="card span8 turnoutInfo">
+      <h2 id="turnoutDetailTitle">История стрелки</h2>
+      <p id="turnoutDetailStatus" class="muted" role="status">Выберите стрелку, чтобы увидеть её работы и аварии.</p>
+      <div id="turnoutDetailBody" hidden>
+        <h3>Ремонт и осмотры</h3>
+        <div id="turnoutRepairHistory" class="turnoutHistoryList"></div>
+        <h3>Аварии</h3>
+        <div id="turnoutAccidentHistory" class="turnoutHistoryList"></div>
+      </div>
+    </section>
+    <section class="card span4">
+      <h2>Записать работу</h2>
+      <p id="turnoutRepairHint" class="muted">Выберите стрелку.</p>
+      <form id="turnoutRepairForm" hidden>
+        <label>Дата<input id="turnoutRepairDate" type="date" required></label>
+        <label>Сотрудник<select id="turnoutRepairEmployee"></select></label>
+        <label>Вид работы<select id="turnoutRepairKind" required></select></label>
+        <label>Итог<select id="turnoutRepairResult"><option value="ok">Исправна</option><option value="attention">Требует внимания</option><option value="work">В работе</option></select></label>
+        <label>Описание<textarea id="turnoutRepairDescription" required maxlength="4000" placeholder="Что обнаружили и какие работы выполнили"></textarea></label>
+        <div class="actions"><button id="turnoutRepairSave" type="submit" class="primary">Сохранить работу</button></div>
+      </form>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Стрелки секции</h2>
+    <div class="tableWrap">
+      <table><thead><tr><th>Стрелка</th><th>Аварий</th><th>Работ</th><th>Последняя работа</th><th>Итог</th></tr></thead>
+        <tbody id="turnoutRows"></tbody></table>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="/ue.js"></script>
+<script src="/rail-map.js"></script>
+<script src="/rail-layout-data.js"></script>
+<script src="/rail-layout.js"></script>
+<script src="/rail-diagram.js"></script>
+<script src="/rail-turnouts.js"></script>
+</body>
+</html>

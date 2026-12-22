@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Журнал ТО локомотивов 1:87</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+  <link rel="stylesheet" href="/rail-diagram.css">
+</head>
+<body>
+<header class="top brandTop compactBrand">
+  <div class="brandIntro">
+    <div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+    <div class="brandText">
+      <div class="heroRibbon">🚂 Локомотивы и аварии на макете</div>
+      <h1>Журнал ТО локомотивов 1:87</h1>
+      <div class="brandMeta">
+        <span id="dbStatus" class="brandChip">Проверка базы...</span>
+        <span id="totalRecords" class="brandChip">Записей: —</span>
+        <span class="brandChip">🚂 ЖД</span>
+      </div>
+    </div>
+  </div>
+  <nav class="badges" aria-label="Разделы приложения"><a class="badge link" href="/" aria-current="page">Локомотивы</a><a class="badge link" href="/cars.html">Автомобили</a><a class="badge link" href="/planning.html">Планирование</a><a class="badge link" href="/audioguides.html">Аудиогиды</a><a class="badge link" href="/reports.html">Общий отчёт</a><a class="badge link" href="/admin.html">Техническая страница</a></nav>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="service">🛠 Новое ТО</button>
+  <button data-tab="accident">⚠️ Новая авария</button>
+  <button data-tab="journal">📋 Журнал</button>
+  <button data-tab="trains">🚂 Поезда</button>
+  <button data-tab="stats">📊 Статистика руководителя</button>
+  <a class="secondary buttonlike" href="/rail-turnouts.html">Стрелки</a>
+</nav>
+
+<main>
+  <section id="service" class="screen active">
+    <div class="grid">
+      <form id="serviceForm" class="card span8" autocomplete="off">
+        <h2>Записать ТО / ремонт</h2>
+        <div class="notice">Здесь фиксируется обслуживание локомотива: что сделали, какие запчасти использовали, нужен ли повторный контроль.</div>
+
+        <div class="row">
+          <label>Дата<input type="date" id="servicePerformedAt" required></label>
+          <label>Сотрудник<select id="serviceEmployeeId" required></select></label>
+          <label>Тип работы<select id="serviceEntryTypeId"></select></label>
+          <label>Итог / статус<select id="serviceStatusId"></select></label>
+        </div>
+        <div class="row">
+          <label class="wide">Локомотив / состав<input id="serviceLocomotiveText" name="service_locomotive_manual" list="locosHints" autocomplete="off" required placeholder="Начните вводить номер локомотива"></label>
+          <label>Модель<input id="serviceModel" readonly></label>
+          <label>Секция<input id="serviceSection" readonly></label>
+        </div>
+        <div class="row">
+          <label class="full">Причина обращения / замечание<input id="serviceReason" placeholder="Пишите вручную, без готовых вариантов"></label>
+        </div>
+
+        <label class="fullServiceCheck"><input id="serviceIsFull" type="checkbox"> Полное ТО <span class="muted">— отметить в истории локомотива</span></label>
+        <h3>Типовые работы</h3>
+        <div id="serviceActionBox" class="checks"></div>
+        <label class="full">Что сделано подробно<textarea id="serviceActionsText" placeholder="Например: полное ТО, чистка колёс, замена предохранителя"></textarea></label>
+
+        <h3>Использованные запчасти</h3>
+        <div id="servicePartsBox"></div>
+        <button type="button" class="secondary" id="serviceAddPartBtn">+ Добавить запчасть</button>
+
+        <label class="full">Комментарий<textarea id="serviceComment" placeholder="Дополнительные наблюдения"></textarea></label>
+        <div class="actions">
+          <button class="primary" type="submit">Сохранить ТО</button>
+          <button type="reset" class="secondary">Очистить</button>
+        </div>
+      </form>
+
+      <aside class="card span4">
+        <h2>Подсказка</h2>
+        <p>Запчасти теперь можно не выбирать из длинного списка. Начните печатать артикул или название — приложение подскажет подходящие варианты. Если артикула ещё нет, его можно ввести вручную.</p>
+        <div id="serviceSelectedLocoInfo" class="info"></div>
+        <hr>
+        <h3>Быстрые переходы</h3>
+        <p><a href="/admin.html">Добавить локомотив / артикул / сотрудника</a></p>
+        <p><a href="/api/export.csv">Выгрузить весь журнал CSV</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="accident" class="screen">
+    <div class="grid">
+      <form id="accidentForm" class="card span12" autocomplete="off">
+        <h2>Записать аварию</h2>
+        <div class="notice">Аварии вынесены отдельно от ТО. Здесь фиксируется место аварии на макете и что стало с поездом после осмотра.</div>
+
+        <div class="row">
+          <label>Дата<input type="date" id="accidentPerformedAt" required></label>
+          <label class="wide">Что стало далее с поездом<select id="accidentStatusId"></select></label>
+        </div>
+        <div class="row">
+          <label class="wide">Локомотив / состав<input id="accidentLocomotiveText" name="accident_locomotive_manual" list="locosHints" autocomplete="off" required placeholder="Начните вводить номер локомотива"></label>
+          <label>Модель<input id="accidentModel" readonly></label>
+          <label>Секция<input id="accidentSection" readonly></label>
+        </div>
+        <div class="row">
+          <label>Секция карты<select id="accidentMapSection">
+            <option value="">Выберите секцию</option>
+            <option value="Секция 1">Секция 1</option>
+            <option value="Секция 2">Секция 2</option>
+            <option value="Секция 3">Секция 3</option>
+          </select></label>
+          <label class="wide">Блок на схеме<select id="accidentBlock"><option value="">Не выбран</option></select></label>
+          <label class="wide">Стрелка на схеме<select id="accidentTurnout"><option value="">Не выбрана</option></select></label>
+          <label>Время простоя, мин<input id="accidentDowntime" type="number" min="0" step="1" value="0"></label>
+        </div>
+        <div class="row">
+          <label class="wide">Типовая авария<select id="accidentTypeId"></select></label>
+        </div>
+
+        <div class="mapBox">
+          <div class="mapHead">
+            <b>Карта выбранной секции</b>
+            <span class="muted">Нажмите на блок или стрелку на схеме либо выберите их из списка. Стрелка необязательна.</span>
+          </div>
+          <div id="accidentMap" class="mapArea emptyMap">Выберите секцию или локомотив с указанной секцией</div>
+          <div class="railSelectionActions"><button id="clearAccidentLocation" type="button" class="secondary">Очистить место</button></div>
+          <div id="accidentMapNote" class="muted mapNote" role="status">Место не выбрано</div>
+        </div>
+        <label class="full">Что произошло подробно<textarea id="accidentReason" placeholder="Опишите своими словами, если нужно дополнить типовую аварию"></textarea></label>
+        <label class="full">Что сделали сразу после аварии<textarea id="accidentActionsText" placeholder="Например: сняли с линии, проверили токосъём, поставили обратно после проверки"></textarea></label>
+
+        <label class="full">Комментарий<textarea id="accidentComment" placeholder="Дополнительные наблюдения"></textarea></label>
+        <div class="actions">
+          <button class="primary" type="submit">Сохранить аварию</button>
+          <button type="reset" class="secondary">Очистить</button>
+        </div>
+      </form>
+
+      <aside class="card span4">
+        <h2>Поезд после аварии</h2>
+        <p>В поле «Типовая авария» выбирается заранее заведённый вариант аварии. Его можно добавлять и выключать на технической странице. В поле «Что стало далее с поездом» выбирается итог: сняли с линии, поставили обратно, вышел из строя, передали в ремонт и т.д.</p>
+        <div id="accidentSelectedLocoInfo" class="info"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="journal" class="screen">
+    <div class="card">
+      <h2>Журнал записей</h2>
+      <div class="filters">
+        <label>С<input type="date" id="fDateFrom"></label>
+        <label>По<input type="date" id="fDateTo"></label>
+        <label>Локомотив<select id="fLocomotive"><option value="">Все</option></select></label>
+        <label>Секция<select id="fSection"><option value="">Все секции</option></select></label>
+        <label>Тип записи<select id="fEntryType"><option value="">Все</option></select></label>
+        <label>Тип аварии<select id="fAccidentType"><option value="">Все аварии</option></select></label>
+        <label>Поиск<input id="fQ" placeholder="причина, артикул, место"></label>
+        <button id="applyFilters" class="primary">Показать</button>
+        <a id="exportLink" class="secondary buttonlike" href="/api/export.csv">CSV</a>
+      </div>
+      <div class="tableWrap"><table id="recordsTable"></table></div>
+    </div>
+  </section>
+
+  <section id="trains" class="screen">
+    <div class="grid">
+      <div class="card span4">
+        <h2>Все поезда</h2>
+        <div class="notice smallNotice">Здесь выбирается текущий статус поезда и открывается подробная карточка локомотива.</div>
+        <label class="full">Поиск по номеру / модели / секции<input id="trainSearch" placeholder="Например: 2021, BR120, Секция 2"></label>
+        <label class="full">Быстрый фильтр по секции<select id="trainSectionFilter"><option value="">Все секции</option></select></label>
+        <div class="tableWrap trainListWrap"><table id="trainListTable"></table></div>
+        <div id="trainInfo" class="info">Поезд не выбран</div>
+
+        <h3>Добавить общий комментарий</h3>
+        <label class="full">Комментарий<textarea id="trainCommentText" placeholder="Например: замечание руководителя, что проверить при следующем ТО"></textarea></label>
+        <button id="saveTrainComment" class="primary" type="button">Сохранить комментарий</button>
+      </div>
+
+      <div class="card span8">
+        <h2>Статистика по выбранному поезду</h2>
+        <div class="statsGrid trainKpi">
+          <div class="kpi"><span>Всего записей</span><b id="trainTotal">—</b></div>
+          <div class="kpi"><span>ТО / ремонт</span><b id="trainServices">—</b></div>
+          <div class="kpi"><span>Аварии</span><b id="trainAccidents">—</b></div>
+          <div class="kpi"><span>Последнее ТО</span><b id="trainLastService">—</b></div>
+          <div class="kpi"><span>Последнее полное ТО</span><b id="trainLastFullService">—</b></div>
+        </div>
+        <div class="grid innerGrid">
+          <div class="span6"><h3>Расход запчастей по поезду</h3><div id="trainParts"></div></div>
+          <div class="span6"><h3>Комментарии</h3><div id="trainComments"></div></div>
+        </div>
+      </div>
+
+      <div class="card span12">
+        <h2>История выбранного поезда</h2>
+        <div class="tableWrap"><table id="trainHistoryTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stats" class="screen">
+    <div class="card statsFilters">
+      <h2>Фильтры статистики</h2>
+      <div class="filters">
+        <label>Период<select id="statPeriod">
+          <option value="7">Последние 7 дней</option>
+          <option value="30" selected>Последние 30 дней</option>
+          <option value="month">Текущий месяц</option>
+          <option value="all">За всё время</option>
+          <option value="manual">Выбрать вручную</option>
+        </select></label>
+        <label>С<input type="date" id="statDateFrom"></label>
+        <label>По<input type="date" id="statDateTo"></label>
+        <label>Секция<select id="statSection"><option value="">Все секции</option></select></label>
+        <label>Тип<select id="statEntryType"><option value="">Все типы</option></select></label>
+        <label>Тип аварии<select id="statAccidentType"><option value="">Все аварии</option></select></label>
+        <button id="applyStats" class="primary">Обновить</button>
+      </div>
+    </div>
+
+    <div class="statsGrid" style="margin-top:16px">
+      <div class="kpi"><span>Записей за период</span><b id="kTotal">—</b></div>
+      <div class="kpi"><span>ТО / ремонт</span><b id="kService">—</b></div>
+      <div class="kpi"><span>Аварии</span><b id="kAccidents">—</b></div>
+      <div class="kpi"><span>Сейчас на макете</span><b id="kFleetOnLayout">—</b></div>
+      <div class="kpi"><span>Сейчас в запасе</span><b id="kFleetReserve">—</b></div>
+      <div class="kpi"><span>Сейчас на ТО / ремонте</span><b id="kFleetMaintenance">—</b></div>
+    </div>
+    <div class="grid">
+      <div class="card span6"><h2>Проблемные локомотивы</h2><div id="problemLocos"></div></div>
+      <div class="card span6"><h2>Частые причины / замечания</h2><div id="reasonsStats"></div></div>
+      <div class="card span6"><h2>Расход запчастей</h2><div id="partsStats"></div></div>
+      <div class="card span6"><h2>Работы по сотрудникам</h2><div id="employeeStats"></div></div>
+      <div class="card span6"><h2>Давно не проходили ТО</h2><div id="overdueStats"></div></div>
+      <div class="card span6"><h2>Проблемные места макета по секциям</h2><div id="blockStats"></div></div>
+      <div class="card span6"><h2>Что стало с поездом</h2><div id="statusStats"></div></div>
+      <div class="card span12">
+        <div class="sectionHead">
+          <div>
+            <h2>Карта аварийности ЖД по секциям</h2>
+            <p class="muted">Карта учитывает период и фильтры статистики. Фильтры ниже дополнительно уточняют только карту.</p>
+          </div>
+        </div>
+        <div class="filters railMapFilters">
+          <label>Секция карты<select id="statMapSection"><option value="">Все секции</option></select></label>
+          <label>Тип аварии на карте<select id="statMapAccidentType"><option value="">Все аварии</option></select></label>
+          <label>Что показать<select id="statMapLayer">
+            <option value="all">Блоки и стрелки</option>
+            <option value="turnouts">Только стрелки</option>
+            <option value="blocks">Только блоки</option>
+          </select></label>
+        </div>
+        <div id="railProblemMaps" class="railProblemMaps"></div>
+      </div>
+
+      <div class="card span12">
+        <div class="sectionHead">
+          <div>
+            <h2>Подробная статистика использованных запчастей</h2>
+            <p class="muted">Считается по выбранному периоду, секции и типу записи. Можно выгрузить в Excel.</p>
+          </div>
+          <a id="partsExcelLink" class="primary buttonlike" href="/api/parts-usage.xls">Выгрузить Excel</a>
+        </div>
+        <div class="statsGrid partsKpi">
+          <div class="kpi"><span>Позиций запчастей</span><b id="kPartPositions">—</b></div>
+          <div class="kpi"><span>Всего израсходовано</span><b id="kPartTotalQty">—</b></div>
+          <div class="kpi"><span>Записей с запчастями</span><b id="kPartRecords">—</b></div>
+          <div class="kpi"><span>Ниже минимума</span><b id="kPartLowStock">—</b></div>
+        </div>
+        <div class="tableWrap"><table id="partsUsageTable"></table></div>
+      </div>
+
+      <div class="card span12 writeoffCard">
+        <div class="sectionHead">
+          <div><h2>Списание использованных ЖД запчастей</h2><p class="muted">Показываются позиции, внесённые после последнего списания. Фиксация списания не уменьшает остаток повторно — остаток уже меняется при сохранении ТО.</p></div>
+          <button id="railWriteoffBtn" class="primary" type="button">Произвести списание</button>
+        </div>
+        <div class="filters writeoffFilters">
+          <label>Дата и время списания<input type="datetime-local" id="railWriteoffAt"></label>
+          <div class="writeoffMeta">Последнее списание: <b id="railLastWriteoff">—</b></div>
+        </div>
+        <div class="tableWrap"><table id="railPendingWriteoffTable"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<datalist id="partsHints"></datalist>
+<datalist id="locosHints"></datalist>
+<div id="toast" class="toast"></div>
+<script src="/ue.js"></script>
+<script src="/rail-map.js"></script>
+<script src="/rail-layout-data.js"></script>
+<script src="/rail-layout.js"></script>
+<script src="/rail-diagram.js"></script>
+<script src="/app.js"></script>
+<script>
+(function(){
+  function makeButton(isTop){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isTop ? 'expandArrow expandTopButton' : 'expandArrow';
+    btn.setAttribute('aria-label', 'Развернуть блок');
+    btn.innerHTML = '<span class="expandText">Развернуть</span><span class="chevronIcon" aria-hidden="true"></span>';
+    return btn;
+  }
+
+  function visibleRows(body){
+    var counts = [];
+    counts.push(body.querySelectorAll('tbody tr').length);
+    counts.push(body.querySelectorAll('.barRow').length);
+    counts.push(body.querySelectorAll('.mapAccidentItem').length);
+    counts.push(body.querySelectorAll('.sectionBlockGroup .barRow').length);
+    counts.push(body.querySelectorAll('.railProblemSection').length);
+    counts.push(body.querySelectorAll('.commentItem').length);
+    counts.push(body.querySelectorAll('.kpi').length);
+    return Math.max.apply(null, counts);
+  }
+
+  function setButtons(card, opened){
+    card.querySelectorAll('.expandArrow').forEach(function(btn){
+      btn.innerHTML = opened
+        ? '<span class="expandText">Свернуть</span><span class="chevronIcon up" aria-hidden="true"></span>'
+        : '<span class="expandText">Развернуть</span><span class="chevronIcon" aria-hidden="true"></span>';
+      btn.setAttribute('aria-label', opened ? 'Свернуть блок' : 'Развернуть блок');
+    });
+  }
+
+  function shouldHaveButtons(body){
+    var rows = visibleRows(body);
+    return rows >= 8;
+  }
+
+  function setup(rootSelector){
+    document.querySelectorAll(rootSelector + ' > .grid > .card').forEach(function(card){
+      if(card.classList.contains('collapsibleCard')) return;
+
+      var sectionHead = card.querySelector(':scope > .sectionHead');
+      var title = sectionHead ? sectionHead.querySelector('h2') : card.querySelector(':scope > h2');
+      if(!title) return;
+
+      card.classList.add('collapsibleCard');
+      card.classList.remove('is-expanded');
+
+      var head;
+      if(sectionHead){
+        head = sectionHead;
+      } else {
+        head = document.createElement('div');
+        head.className = 'cardCollapseHead';
+        card.insertBefore(head, title);
+        head.appendChild(title);
+      }
+
+      var topBtn = makeButton(true);
+      head.appendChild(topBtn);
+
+      var body = document.createElement('div');
+      body.className = 'collapsibleBody';
+      while(head.nextSibling) body.appendChild(head.nextSibling);
+      card.appendChild(body);
+
+      var footer = document.createElement('div');
+      footer.className = 'expandFooter';
+      var bottomBtn = makeButton(false);
+      footer.appendChild(bottomBtn);
+      card.appendChild(footer);
+
+      function applyState(forceCollapse){
+        requestAnimationFrame(function(){
+          var needs = shouldHaveButtons(body);
+
+          if(!needs){
+            topBtn.style.display = 'none';
+            footer.style.display = 'none';
+            card.classList.add('no-expand-needed');
+            card.classList.add('is-expanded');
+            setButtons(card, true);
+            return;
+          }
+
+          topBtn.style.display = 'inline-flex';
+          footer.style.display = 'flex';
+          card.classList.remove('no-expand-needed');
+
+          if(forceCollapse) card.classList.remove('is-expanded');
+
+          setButtons(card, card.classList.contains('is-expanded'));
+        });
+      }
+
+      function toggle(){
+        card.classList.toggle('is-expanded');
+        setButtons(card, card.classList.contains('is-expanded'));
+      }
+
+      topBtn.addEventListener('click', toggle);
+      bottomBtn.addEventListener('click', toggle);
+
+      var observerTimer = null;
+      new MutationObserver(function(){
+        clearTimeout(observerTimer);
+        observerTimer = setTimeout(function(){
+          card.classList.remove('is-expanded');
+          applyState(true);
+        }, 80);
+      }).observe(body, {childList:true, subtree:true, characterData:true});
+
+      window.addEventListener('resize', function(){ applyState(false); });
+      setTimeout(function(){ applyState(true); }, 100);
+      setTimeout(function(){ applyState(true); }, 700);
+    });
+  }
+
+  window.refreshExpandableCards = function(){
+    document.querySelectorAll('.collapsibleCard').forEach(function(card){
+      var body = card.querySelector('.collapsibleBody');
+      var topBtn = card.querySelector('.expandTopButton');
+      var footer = card.querySelector('.expandFooter');
+      if(!body || !topBtn || !footer) return;
+
+      var needs = shouldHaveButtons(body);
+
+      if(!needs){
+        topBtn.style.display = 'none';
+        footer.style.display = 'none';
+        card.classList.add('no-expand-needed');
+        card.classList.add('is-expanded');
+        setButtons(card, true);
+      } else {
+        topBtn.style.display = 'inline-flex';
+        footer.style.display = 'flex';
+        card.classList.remove('no-expand-needed');
+        card.classList.remove('is-expanded');
+        setButtons(card, false);
+      }
+    });
+  };
+
+  document.addEventListener('DOMContentLoaded', function(){ setup('#stats'); });
+})();
+</script>
+
+<footer class="pageFooter">
+  <div class="pageFooterCard">
+    <div>
+      <b>Шоу-макет «Золотое кольцо»</b>
+      <p>Система визуально оформлена для более удобной и приятной работы сотрудников. Создатель и ведущий инженер проекта — Миронов И.А.</p>
+    </div>
+    <img class="footerMiniLogo" src="/maket_logo.png" alt="Логотип">
+  </div>
+</footer>
+</body>
+</html>

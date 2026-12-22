@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аудиогиды — LocoTO</title><link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css"></head><body>
+<header class="top brandTop compactBrand"><div class="brandIntro"><div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div><div class="brandText"><div class="heroRibbon">Учёт устройств и поломок</div><h1>Аудиогиды</h1><div class="brandMeta"><span class="brandChip">Маркировка 001–999</span></div></div></div></div>
+<nav class="badges" aria-label="Разделы приложения"><a class="badge link" href="/">Локомотивы</a><a class="badge link" href="/cars.html">Автомобили</a><a class="badge link" href="/planning.html">Планирование</a><a class="badge link" href="/audioguides.html" aria-current="page">Аудиогиды</a><a class="badge link" href="/reports.html">Общий отчёт</a><a class="badge link" href="/admin.html">Техническая страница</a></nav></header>
+<nav class="tabs"><button class="active" data-tab="audioList">Аудиогиды</button><button data-tab="audioNew">Записать поломку</button><button data-tab="audioRepair">Записать ремонт</button><button data-tab="audioHistory">Журнал и история</button></nav>
+<main>
+<div class="statsGrid audioCounters" aria-label="Сводка по всем активным аудиогидам" aria-live="polite">
+  <div class="kpi"><span>Всего активных</span><b id="audioTotalCount">—</b></div>
+  <div class="kpi"><span>У кассиров</span><b id="audioCashierCount">—</b></div>
+  <div class="kpi"><span>В ремонте</span><b id="audioRepairCount">—</b></div>
+  <div class="kpi"><span>Без статуса</span><b id="audioUnknownCount">—</b></div>
+</div>
+<section id="audioList" class="screen active"><div class="card"><div class="sectionHead"><h2>Все аудиогиды</h2><label>Статус<select id="audioFilter"><option value="">Все</option><option>В ремонте</option><option>У кассиров</option><option value="unknown">Не указан</option></select></label></div><p class="muted">Выберите аудиогид, чтобы открыть его историю. Неуказанный статус можно заполнить в карточке.</p><div id="audioCards" class="audioCards"></div></div></section>
+<section id="audioNew" class="screen"><div class="grid"><form id="audioForm" class="card span8"><h2>Новая поломка</h2><div class="row"><label>Дата<input id="audioDate" type="date" required></label><label>Аудиогид<select id="audioNumber" required></select></label><label>После записи<select id="audioStatus"><option>В ремонте</option><option>У кассиров</option></select></label></div><label>Типовая проблема<select id="audioProblem"><option value="">Выберите или опишите ниже</option></select></label><label>Подробное описание поломки<textarea id="audioDescription" rows="6" placeholder="Какие симптомы, когда и при каких условиях возникают, как часто повторяется проблема, что уже проверили"></textarea></label><div class="actions"><button class="primary">Сохранить поломку</button></div></form><aside class="card span4"><h2>Быстрое заполнение</h2><p>Выберите типовую проблему или введите описание. Можно заполнить оба поля.</p><p><a href="/admin.html">Добавить типовую проблему на технической странице</a></p></aside></div></section>
+<section id="audioRepair" class="screen">
+  <div class="grid">
+    <form id="audioRepairForm" class="card span8">
+      <h2>Запись ремонта</h2>
+      <div class="row">
+        <label>Дата ремонта<input id="audioRepairDate" type="date" required></label>
+        <label>Аудиогид<select id="audioRepairNumber" required></select></label>
+        <label>После ремонта<select id="audioRepairStatus"><option>У кассиров</option><option>В ремонте</option></select></label>
+      </div>
+      <label>Поломка из истории (по желанию)<select id="audioRepairFailure"><option value="">Без привязки к поломке</option></select></label>
+      <div id="audioRepairFailureInfo" class="info" hidden></div>
+      <label>Диагностика и причина поломки<textarea id="audioRepairDiagnosis" rows="4" placeholder="Что проверили и какую причину установили"></textarea></label>
+      <label>Выполненные работы<textarea id="audioRepairWork" rows="6" required placeholder="Подробно опишите порядок работ, настройки и способ устранения неисправности"></textarea></label>
+      <label>Заменённые детали и материалы<textarea id="audioRepairParts" rows="3" placeholder="Что заменили, маркировка деталей, количество и другие сведения"></textarea></label>
+      <label>Результат проверки<textarea id="audioRepairResult" rows="4" required placeholder="Как проверили устройство после ремонта, что работает, какие наблюдения или дальнейшие работы требуются"></textarea></label>
+      <div class="actions"><button id="audioRepairSubmit" class="primary" type="submit">Сохранить ремонт</button></div>
+    </form>
+    <aside class="card span4">
+      <h2>История выполненных работ</h2>
+      <p>Свяжите ремонт с поломкой из журнала, чтобы все работы по ней можно было открыть вместе.</p>
+      <p>Выполненные работы и результат проверки обязательны. Если работа продолжается, выберите статус «В ремонте».</p>
+      <p>При повторной неисправности откройте карточку аудиогида и выберите в истории тип записи «Ремонты».</p>
+    </aside>
+  </div>
+</section>
+<section id="audioHistory" class="screen"><div class="card"><h2>Журнал и история аудиогида</h2><div class="filters"><label>Аудиогид<select id="audioHistoryNumber"><option value="">Все</option></select></label><label>С<input id="audioFrom" type="date"></label><label>По<input id="audioTo" type="date"></label><label>Статус в записи<select id="audioHistoryStatus"><option value="">Все</option><option>В ремонте</option><option>У кассиров</option></select></label><label>Тип записи<select id="audioHistoryType"><option value="">Все</option><option value="failure">Поломки</option><option value="repair">Ремонты</option><option value="status">Смена статуса</option></select></label><button type="button" id="audioReload" class="secondary">Обновить</button></div>
+<div id="audioDevice" class="info" hidden></div><div id="audioFailureContext" class="notice" hidden></div><div class="tableWrap"><table id="audioTable"></table></div><p class="muted">Отображаются последние 1000 записей выбранного периода.</p></div></section>
+</main><div id="toast" class="toast" role="status"></div><script src="/ue.js"></script><script src="/audioguides.js"></script><footer class="pageFooter"><div class="pageFooterCard"><div><b>Шоу-макет «Золотое кольцо»</b><p>Обслуживание техники и учёт работ</p></div><img class="footerMiniLogo" src="/maket_logo.png" alt="Логотип"></div></footer></body></html>

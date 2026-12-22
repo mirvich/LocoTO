@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Планирование сотрудников</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+</head>
+<body class="planning-page">
+<header class="top brandTop compactBrand">
+  <div class="brandIntro">
+    <div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+    <div class="brandText">
+      <div class="heroRibbon">🗓 План задач и учет часов</div>
+      <h1>Планирование сотрудников</h1>
+      <div class="brandMeta">
+        <span id="dbStatus" class="brandChip">Проверка базы...</span>
+        <span id="planningTotal" class="brandChip">Задач: —</span>
+        <span class="brandChip">👥 Сотрудники</span>
+      </div>
+    </div>
+  </div>
+  <nav class="badges" aria-label="Разделы приложения"><a class="badge link" href="/">Локомотивы</a><a class="badge link" href="/cars.html">Автомобили</a><a class="badge link" href="/planning.html" aria-current="page">Планирование</a><a class="badge link" href="/audioguides.html">Аудиогиды</a><a class="badge link" href="/reports.html">Общий отчёт</a><a class="badge link" href="/admin.html">Техническая страница</a></nav>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="planTab">📌 План задач</button>
+  <button data-tab="historyTab">📅 История по месяцам</button>
+</nav>
+
+<main>
+  <section id="planTab" class="screen active">
+    <div class="card">
+      <h2>Фильтры планирования</h2>
+      <div class="filters planningFilters">
+        <label>Месяц<input type="month" id="planMonth"></label>
+        <label>Дата для ввода часов<input type="date" id="workDate"></label>
+        <label>Сотрудник<select id="employeeFilter"><option value="">Все сотрудники</option></select></label>
+        <button id="reloadPlan" class="primary" type="button">Обновить</button>
+      </div>
+    </div>
+
+    <div class="statsGrid" style="margin-top:16px">
+      <div class="kpi"><span>План часов</span><b id="kPlanHours">—</b></div>
+      <div class="kpi"><span>Факт часов</span><b id="kFactHours">—</b></div>
+      <div class="kpi"><span>Выполнение</span><b id="kDonePercent">—</b></div>
+      <div class="kpi"><span>Активных задач</span><b id="kTasksCount">—</b></div>
+    </div>
+
+    <div class="grid planningWorkGrid planningTopBlocks">
+      <div class="card planningAssignee">
+        <label>Сотрудник для новой задачи<select id="taskEmployee"></select></label>
+        <p class="muted">Сотрудник и пять факторов УЕ общие для обоих типов задач.</p>
+      </div>
+      <div class="card span4 planningMiniCard">
+        <h2>Быстрая внеплановая задача</h2>
+        <p class="formHint">Название и фактические часы за выбранный день.</p>
+        <form id="quickTaskForm" class="planningForm" autocomplete="off">
+          
+          <label class="full">Название<input id="quickTaskTitle" required placeholder="Например: срочный ремонт"></label>
+          <label class="full">Часы<input id="quickTaskHours" type="number" step="0.25" min="0" value="0" required></label>
+          <button class="primary planningActionBtn" type="submit">Добавить внеплановую</button>
+        </form>
+      </div>
+
+      <div class="card span4 planningMiniCard">
+        <h2>Плановая задача</h2>
+        <p class="formHint">Если план равен 0, УЕ начисляются по фактически отработанным часам.</p>
+        <form id="taskForm" class="planningForm" autocomplete="off">
+          <label class="full">Название задачи<input id="taskTitle" required placeholder="Например: ТО машинок"></label>
+          <label class="full">Часы план<input id="taskPlannedHours" type="number" step="0.25" min="0" value="0"></label>
+          <label class="full">Комментарий<textarea id="taskComment" placeholder="Пояснение к задаче"></textarea></label>
+          <button class="primary planningActionBtn" type="submit">Добавить плановую</button>
+        </form>
+      </div>
+
+      <div class="card span4 planningMiniCard ueCalculatorCard">
+        <div class="sectionHead">
+          <div>
+            <h2>Общий расчёт УЕ</h2>
+            <p class="muted">Один набор пяти факторов для плановой и внеплановой задачи.</p>
+          </div>
+        </div>
+        <div class="ueCriteria">
+          <label>1. Сложность
+            <select id="ueComplexity">
+              <option value="simple">правка, копипаст, мелкое изменение</option>
+              <option value="system">требует понимания системы</option>
+              <option value="logic">новая логика / расчёт / проектирование</option>
+              <option value="rnd">R&amp;D, высокая исследовательская неопределённость</option>
+            </select>
+          </label>
+          <label>2. Неопределённость
+            <select id="ueUncertainty">
+              <option value="clear">есть чёткое ТЗ</option>
+              <option value="details">нужно уточнять отдельные детали</option>
+              <option value="floating">ТЗ плавающее / меняется по ходу</option>
+              <option value="unknown">«разберись сам» / способ решения неизвестен</option>
+            </select>
+          </label>
+          <label>3. Влияние ошибки
+            <select id="ueImpact">
+              <option value="local">косметика / локальный дефект</option>
+              <option value="part">влияет на часть системы</option>
+              <option value="system">может остановить или сломать систему</option>
+              <option value="critical">деньги / безопасность / риск для посетителей или оборудования</option>
+            </select>
+          </label>
+          <label>4. Мультидисциплинарность
+            <select id="ueMulti">
+              <option value="1">1 область</option>
+              <option value="2">2 области</option>
+              <option value="3plus">3+ области</option>
+            </select>
+          </label>
+          <label>5. Срочность / внеплановость
+            <select id="ueUrgency">
+              <option value="planned">Без срочности</option>
+              <option value="urgent">Срочно — пришлось менять текущий план</option>
+              <option value="critical">«Горит» — аварийная / критическая реакция</option>
+            </select>
+          </label>
+        </div>
+        <div class="ueResult">
+          <div><span>Коэффициент</span><b id="ueCoefficient">1,00</b></div>
+          <div class="ueMainValue"><span>Плановая задача, УЕ</span><b id="ueValue">0,00</b></div>
+          <div class="ueMainValue"><span>Внеплановая задача, УЕ</span><b id="ueUnplannedValue">0,00</b></div>
+          <small>УЕ = часы / 11 × коэффициент. При положительном плане берём плановые часы. При нулевом плане и для внеплановых задач берём фактические.</small>
+        </div>
+      </div>
+    </div>
+
+    <div id="employeePlans" class="planningCards"></div>
+  </section>
+
+  <section id="historyTab" class="screen">
+    <div class="card">
+      <h2>История по сотруднику</h2>
+      <div class="filters planningFilters historyFilters">
+        <label>Сотрудник<select id="historyEmployee"></select></label>
+        <label>Месяц<input type="month" id="historyMonth"></label>
+        <label>Период с<input type="date" id="historyFrom"></label>
+        <label>Период по<input type="date" id="historyTo"></label>
+      </div>
+    </div>
+
+    <div class="statsGrid historyStats" style="margin-top:16px">
+      <div class="kpi"><span>План за период</span><b id="hPlanHours">—</b></div>
+      <div class="kpi"><span>Факт за период</span><b id="hFactHours">—</b></div>
+      <div class="kpi"><span>Выполнение</span><b id="hDonePercent">—</b></div>
+      <div class="kpi"><span>Задач</span><b id="hTasksCount">—</b></div>
+      <div class="kpi"><span>УЕ за период</span><b id="hEarnedUE">—</b></div>
+      <div class="kpi productivityKpi"><span>Производительность</span><b id="hProductivity">—</b></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Задачи за выбранный период</h2>
+      <div id="historyTaskList" class="historyTaskList"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Распределение времени по задачам</h2>
+      <div id="historyChart" class="historyChart"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="sectionHead">
+        <div>
+          <h2>Производительность сотрудников</h2>
+          <p class="muted">Сравнение всех активных сотрудников за выбранный период. 100% — базовый темп: 1 УЕ за 11 фактических часов.</p>
+        </div>
+      </div>
+      <div id="productivityChart" class="productivityChart"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="/ue.js"></script>
+<script src="/planning.js"></script>
+<footer class="pageFooter">
+  <div class="pageFooterCard">
+    <div>
+      <b>Шоу-макет «Золотое кольцо»</b>
+      <p>Планирование задач сотрудников, учет фактических часов и история выполнения.</p>
+    </div>
+    <img class="footerMiniLogo" src="/maket_logo.png" alt="Логотип">
+  </div>
+</footer>
+</body>
+</html>

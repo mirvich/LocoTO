@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Техническая страница — Журнал ТО</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout.css">
+</head>
+<body>
+<header class="topSmall brandTop compactBrand">
+  <div class="brandIntro">
+    <div class="brandLogoBox"><img class="brandLogo" src="/maket_logo.png" alt="Шоу-макет Золотое кольцо"></div>
+    <div class="brandText">
+      <div class="heroRibbon">⚙️ Справочники и настройки системы</div>
+      <h1>Техническая страница</h1>
+      <div class="brandMeta">
+        <span class="brandChip">⚙️ Настройки</span>
+        <span class="brandChip">PostgreSQL</span>
+      </div>
+    </div>
+  </div>
+  <nav class="badges" aria-label="Разделы приложения"><a class="badge link" href="/">Локомотивы</a><a class="badge link" href="/cars.html">Автомобили</a><a class="badge link" href="/planning.html">Планирование</a><a class="badge link" href="/audioguides.html">Аудиогиды</a><a class="badge link" href="/reports.html">Общий отчёт</a><a class="badge link" href="/admin.html" aria-current="page">Техническая страница</a></nav>
+</header>
+
+<main>
+  <div class="card passwordBox">
+    <label>Технический пароль<input id="adminToken" type="password" placeholder="Технический пароль сервера"></label>
+    <button id="saveToken" class="primary">Войти</button>
+    <span id="authStatus" class="muted">Введите пароль для изменения справочников</span>
+  </div>
+
+  <div class="adminLayout" style="margin-top:16px">
+    <aside class="card side">
+      <button class="active" data-entity="employees">👥 Сотрудники</button>
+      <div class="sideGroup">Планирование</div>
+      <button data-entity="planning_templates">🗓 Шаблоны задач месяца</button>
+      <div class="sideGroup">Аудиогиды</div>
+      <button data-entity="audio_guides">🎧 Устройства</button>
+      <button data-entity="audio_guide_problems">🛠 Типовые проблемы</button>
+      <div class="sideGroup">ЖД</div>
+      <button data-entity="locomotives">🚂 Локомотивы / поезда</button>
+      <button data-entity="parts">🔩 ЖД артикулы / запчасти</button>
+      <button data-entity="actions">🛠 ЖД типовые работы</button>
+      <button data-entity="rail_turnout_work_types">🛠 Виды работ по стрелкам</button>
+      <button data-entity="accident_types">⚠️ ЖД типовые аварии</button>
+      <button data-entity="reason_categories">🏷 ЖД категории причин</button>
+      <button data-entity="entry_types">📋 ЖД типы записей</button>
+      <button data-entity="statuses">🚦 ЖД статусы</button>
+      <div class="sideGroup">Авто</div>
+      <button data-entity="cars">🚗 Автомобили</button>
+      <button data-entity="car_parts">🔧 Авто артикулы / запчасти</button>
+      <button data-entity="car_actions">🛠 Авто типовые работы</button>
+      <button data-entity="car_accident_types">⚠️ Авто типовые аварии</button>
+      <button data-entity="car_reason_categories">🏷 Авто категории причин</button>
+      <button data-entity="car_entry_types">📋 Авто типы записей</button>
+      <button data-entity="car_statuses">🚦 Авто статусы</button>
+    </aside>
+
+    <section class="card">
+      <h2 id="entityTitle">👥 Сотрудники</h2>
+      <div class="notice">Удаление не стирает старые записи, а выключает элемент в справочнике. Так история ТО не ломается.</div>
+      <p id="entityHelp" class="notice" hidden></p>
+      <h3 id="createTitle">Добавить новую запись</h3>
+      <form id="createForm" class="row"></form>
+      <div class="sectionHead adminTableHead">
+        <h3>Текущий справочник</h3>
+        <button id="saveAllRows" class="green" type="button">Сохранить все</button>
+      </div>
+      <div class="tableWrap"><table id="adminTable" class="editTable"></table></div>
+    </section>
+  </div>
+</main>
+<div id="toast" class="toast"></div>
+<script src="/ue.js"></script>
+<script src="/admin.js"></script>
+
+<footer class="pageFooter">
+  <div class="pageFooterCard">
+    <div>
+      <b>Шоу-макет «Золотое кольцо»</b>
+      <p>Система визуально оформлена для более удобной и приятной работы сотрудников. Создатель и ведущий инженер проекта — Миронов И.А.</p>
+    </div>
+    <img class="footerMiniLogo" src="/maket_logo.png" alt="Логотип">
+  </div>
+</footer>
+</body>
+</html>
